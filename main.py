@@ -15,11 +15,10 @@ T=[[0]*32 for _ in range(5)]
 for i in range(32):
  r=i//4;f=(i%4)*2+(r&1);v=2*(min(f,7-f)+min(r,7-r))
  T[3][i]=100+5*r;T[4][i]=250+v;T[1][31-i]=-100-5*r;T[0][31-i]=-250-v
-N=[0];B=[16000];TT={};KL=[[0,0] for _ in range(64)]
+N=[0];B=[16000];TT={};KL=[[0,0] for _ in range(64)];DD=[(0,1,2,3),(0,1),0,(2,3),(0,1,2,3)]
 class A(Exception):pass
-def D(p,s):return(0,1,2,3) if p*p==4 else (2,3) if s>0 else (0,1)
 def jp(b,i,p,s,h,t):
- o=[];Q=D(p,s)
+ o=[];Q=DD[p+2]
  for d,j,k in J[i]:
   if d in Q and b[j]*s<0 and not b[k]:
    q=b[j];b[j]=0;b[i]=0;b[k]=p
@@ -39,7 +38,7 @@ def gn(b,s):
  if o:return o
  for i,p in enumerate(b):
   if p*s>0:
-   Q=D(p,s)
+   Q=DD[p+2]
    for d,j in P[i]:
     if d in Q and not b[j]:o.append(((i,j),()))
  return o
