@@ -15,7 +15,7 @@ T=[[0]*32 for _ in range(5)]
 for i in range(32):
  r=i//4;f=(i%4)*2+(r&1);v=2*(min(f,7-f)+min(r,7-r))
  T[3][i]=100+5*r;T[4][i]=250+v;T[1][31-i]=-100-5*r;T[0][31-i]=-250-v
-N=[0];B=[16000];TT={};KL=[[0,0] for _ in range(64)];DD=[(0,1,2,3),(0,1),0,(2,3),(0,1,2,3)]
+N=[0];B=[12000];TT={};KL=[[0,0] for _ in range(64)];DD=[(0,1,2,3),(0,1),0,(2,3),(0,1,2,3)]
 class A(Exception):pass
 def jp(b,i,p,s,h,t):
  o=[];Q=DD[p+2]
@@ -113,7 +113,7 @@ def rt(b,s):
  M=gn(b,s)
  if len(M)==1:return M[0]
  n=sum(1 for x in b if x)
- B[0]=32000 if n<=10 else 16000
+ B[0]=24000 if n<=10 else 12000
  w=M[0];d=1
  while d<=14:
   N[0]=0
