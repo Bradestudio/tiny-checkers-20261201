@@ -1,14 +1,9 @@
 import json,os,sys,http.client as H
-from urllib.parse import urlparse as U
 E=os.environ.get("MAKEFUN_ENV_URL")or sys.exit("no env")
-u=U(E);c=H.HTTPConnection(u.hostname,u.port or 80)
-F="abcdefgh"
-S=[]
+h,p=E[7:].split(":");c=H.HTTPConnection(h,int(p))
+F="abcdefgh";S=[];P=[];J=[]
 for i in range(32):
- r=i//4;f=(i%4)*2+(r&1);S.append(F[f]+str(r+1))
-P=[];J=[]
-for i in range(32):
- r,f=i//4,(i%4)*2+(i//4&1);a=[];b=[]
+ r=i//4;f=(i%4)*2+(r&1);S.append(F[f]+str(r+1));a=[];b=[]
  for d,(x,y) in enumerate(((-1,-1),(-1,1),(1,-1),(1,1))):
   r2,f2=r+x,f+y
   if 0<=r2<8 and 0<=f2<8:
@@ -19,14 +14,14 @@ for i in range(32):
 T=[[0]*32 for _ in range(5)]
 for i in range(32):
  r=i//4;f=(i%4)*2+(r&1);v=2*(min(f,7-f)+min(r,7-r))
- T[3][i]=100+5*r;T[4][i]=165+v;T[1][31-i]=-100-5*r;T[0][31-i]=-165-v
-N=[0];B=[12000];TT={}
+ T[3][i]=100+5*r;T[4][i]=250+v;T[1][31-i]=-100-5*r;T[0][31-i]=-250-v
+N=[0];B=[16000];TT={};KL=[[0,0] for _ in range(64)]
 class A(Exception):pass
+def D(p,s):return(0,1,2,3) if p*p==4 else (2,3) if s>0 else (0,1)
 def jp(b,i,p,s,h,t):
- o=[]
- D=(0,1,2,3) if p*p==4 else (2,3) if s>0 else (0,1)
+ o=[];Q=D(p,s)
  for d,j,k in J[i]:
-  if d in D and b[j]*s<0 and not b[k]:
+  if d in Q and b[j]*s<0 and not b[k]:
    q=b[j];b[j]=0;b[i]=0;b[k]=p
    if p*p==1 and k//4==(7 if s>0 else 0):o.append((h+(k,),t+(j,)))
    else:
@@ -44,15 +39,15 @@ def gn(b,s):
  if o:return o
  for i,p in enumerate(b):
   if p*s>0:
-   D=(0,1,2,3) if p*p==4 else (2,3) if s>0 else (0,1)
+   Q=D(p,s)
    for d,j in P[i]:
-    if d in D and not b[j]:o.append(((i,j),()))
+    if d in Q and not b[j]:o.append(((i,j),()))
  return o
 def ev(b):
- s=0
+ s=0;n=0
  for i,p in enumerate(b):
-  if p:s+=T[p+2][i]
- return s
+  if p:s+=T[p+2][i];n+=1
+ return s+s*(24-n)//64
 def ap(b,m):
  h,t=m;p=b[h[0]];b[h[0]]=0;v=[]
  for j in t:v.append(b[j]);b[j]=0
@@ -70,7 +65,7 @@ def qs(b,s,a,e,y):
  if w>a:a=w
  z=gc(b,s)
  if not z:return a
- z.sort(key=lambda m:-sum(165 if abs(b[j])==2 else 100 for j in m[1]))
+ z.sort(key=lambda m:-sum(250 if abs(b[j])==2 else 100 for j in m[1]))
  for m in z:
   k=ap(b,m)
   try:v=-qs(b,-s,-e,-a,y+1)
@@ -91,31 +86,37 @@ def sc(b,s,d,a,e,y):
   t=m
  M=gn(b,s)
  if not M:return -100000+y
+ K=KL[y] if y<64 else (0,0)
  o=[]
  for m in M:
-  v=10000 if m==t else (1000+100*len(m[1])) if m[1] else (500 if b[m[0][0]]*b[m[0][0]]==1 and m[0][-1]//4==(7 if s>0 else 0) else 0)
+  v=10000 if m==t else (1000+100*len(m[1])) if m[1] else (400 if m==K[0] or m==K[1] else (500 if abs(b[m[0][0]])==1 and m[0][-1]//4==(7 if s>0 else 0) else 0))
   o.append((-v,m))
  o.sort(key=lambda x:x[0])
- g=-10**9;gM=None;q=a
+ g=-10**9;gM=None;q=a;z2=0
  for _,m in o:
   z=ap(b,m)
-  try:v=-sc(b,-s,d-1,-e,-a,y+1)
+  try:
+   if z2:v=-sc(b,-s,d-1,-a-1,-a,y+1)
+   else:v=-sc(b,-s,d-1,-e,-a,y+1)
+   if z2 and v>a:v=-sc(b,-s,d-1,-e,-a,y+1)
   finally:un(b,m,z)
+  z2=1
   if v>g:g=v;gM=m
   if v>a:a=v
-  if a>=e:break
+  if a>=e:
+   if not m[1] and y<64 and m!=K[0]:KL[y][1]=KL[y][0];KL[y][0]=m
+   break
  f=2 if g<=q else (1 if g>=e else 0)
  if len(TT)>300000:TT.clear()
  TT[k]=(d,f,g,gM)
  return g
 def rt(b,s):
  M=gn(b,s)
- if not M:return None
  if len(M)==1:return M[0]
  n=sum(1 for x in b if x)
- B[0]=30000 if n<=10 else 12000
+ B[0]=32000 if n<=10 else 16000
  w=M[0];d=1
- while d<=12:
+ while d<=14:
   N[0]=0
   try:
    o=sorted([(-(1000+100*len(m[1]) if m[1] else 0),m) for m in M],key=lambda x:x[0])
@@ -144,5 +145,5 @@ while 1:
   mv=''.join(S[i] for i in m[0])
   try:g=post("/move",{"game":g["game"],"move":mv})
   except SystemExit:g=post("/move",{"game":g["game"],"move":g["legal_moves"][0]})
- print("game",g["game"],g.get("outcome"),g.get("reason"),file=sys.stderr)
+ print(g["game"],g.get("outcome"),file=sys.stderr)
 print("done",g.get("wins"),g.get("draws"),g.get("losses"),file=sys.stderr)
